@@ -139,45 +139,6 @@
     ];
     const LVL_NAMES = ['Не про него', '1 • База', '2 • Уверенный', '3 • Мастер', '4 • Легенда'];
 
-    const TAG_GROUPS = [
-      { title: 'Бой и оружие', items: ['⚔️ Холодное оружие', '🏹 Луки и арбалеты', '🛡️ Щит и защита', '🗡️ Скрытые удары и яды', '👊 Рукопашный бой'] },
-      { title: 'Магия и мистика', items: ['🔥 Стихийная магия', '🌿 Связь с природой', '✨ Свет и исцеление', '💀 Тьма и некромантия', '🔮 Иллюзии и разум', '📜 Древние ритуалы'] },
-      { title: 'Мир и ремесло', items: ['🔓 Взлом и ловушки', '⚗️ Алхимия и зелья', '🔧 Механизмы и кузня', '🐺 Звери и спутники', '🎲 Азартные игры', '👑 Интриги и политика'] }
-    ];
-
-    let scores = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
-    let selectedTags = new Set();
-
-        const CLASSES_LIST = [
-      { name: 'Варвар', w: { str: 3, con: 2, dex: 1 } },
-      { name: 'Воин', w: { str: 2.5, dex: 2.5, con: 2 } },
-      { name: 'Паладин', w: { str: 2.5, cha: 2.5, con: 1.5 } },
-      { name: 'Плут', w: { dex: 3, int: 1.5, cha: 1.5, wis: 1 } },
-      { name: 'Следопыт', w: { dex: 2.5, wis: 2.5, con: 1 } },
-      { name: 'Монах', w: { dex: 3, wis: 2.5, con: 1 } },
-      { name: 'Волшебник', w: { int: 3.5, con: 1.5, dex: 1 } },
-      { name: 'Изобретатель', w: { int: 3, con: 2, dex: 1 } },
-      { name: 'Жрец', w: { wis: 3.5, con: 2, str: 1 } },
-      { name: 'Друид', w: { wis: 3.5, con: 2, dex: 1 } },
-      { name: 'Бард', w: { cha: 3.5, dex: 2, wis: 1 } },
-      { name: 'Чародей', w: { cha: 3.5, con: 2, dex: 1 } },
-      { name: 'Колдун', w: { cha: 3.5, con: 2, dex: 1 } }
-    ];
-    let selectedClasses = [];
-    
-  <script>
-    const GOOGLE_SCRIPT_URL = 'ВСТАВЬ_СЮДА_СВОЮ_ССЫЛКУ_ИЗ_GOOGLE_APPS_SCRIPT';
-
-    const TRAITS = [
-      { id: 'str', name: '💪 Сильный', sub: 'грубая мощь, атлетика, таран' },
-      { id: 'dex', name: '⚡ Ловкий', sub: 'реакция, акробатика, скрытность' },
-      { id: 'con', name: '🛡️ Выносливый', sub: 'живучесть, стойкость, здоровье' },
-      { id: 'int', name: '📚 Читающий', sub: 'эрудиция, книги, магия, логика' },
-      { id: 'wis', name: '👁️ Наблюдательный и чуткий', sub: 'интуиция, смекалка, детали' },
-      { id: 'cha', name: '🎭 Социально подкованный', sub: 'харизма, убеждение, лидерство' }
-    ];
-    const LVL_NAMES = ['Не про него', '1 • База', '2 • Уверенный', '3 • Мастер', '4 • Легенда'];
-
     const CLASSES_LIST = [
       { name: 'Варвар', w: { str: 3, con: 2, dex: 1 } },
       { name: 'Воин', w: { str: 2.5, dex: 2.5, con: 2 } },
@@ -224,56 +185,6 @@
         document.getElementById('raceList')?.classList.remove('open');
       }
     });
-    
-    function toggleClassesBox() {
-      const box = document.getElementById('classesBox');
-      box.style.display = box.style.display === 'none' ? 'block' : 'none';
-      if (box.style.display === 'block') renderClasses();
-    }
-
-    function renderClasses() {
-      const scored = CLASSES_LIST.map(c => {
-        const pts = Object.entries(c.w).reduce((sum, [k, weight]) => sum + (scores[k] || 0) * weight, 0);
-        return { ...c, pts };
-      }).sort((a, b) => b.pts - a.pts);
-
-      const groups = [
-        { title: '⭐ Идеально подходят', color: '#f59e0b', items: scored.filter(c => c.pts >= 10) },
-        { title: '👍 Хорошо сочетаются', color: '#38bdf8', items: scored.filter(c => c.pts >= 5 && c.pts < 10) },
-        { title: '🎲 Нестандартный выбор', color: '#94a3b8', items: scored.filter(c => c.pts < 5) }
-      ];
-
-      document.getElementById('classesContainer').innerHTML = groups
-        .filter(g => g.items.length > 0)
-        .map(g => `
-          <div style="font-size:11.5px;font-weight:bold;color:${g.color};margin:12px 0 6px;text-transform:uppercase">${g.title}</div>
-          <div class="classes-grid" style="margin-top:0">
-            ${g.items.map(c => {
-              const idx = selectedClasses.indexOf(c.name);
-              const prio = idx !== -1 ? idx + 1 : 0;
-              return `<div class="cls-card ${prio ? 'prio-' + prio : ''}" onclick="toggleClass('${c.name}')">
-                <span>${c.name}</span>
-                ${prio ? `<span class="prio-badge">${prio}</span>` : ''}
-              </div>`;
-            }).join('')}
-          </div>
-        `).join('');
-    }
-
-
-    function toggleClass(name) {
-      if (selectedClasses.includes(name)) {
-        selectedClasses = selectedClasses.filter(x => x !== name);
-      } else if (selectedClasses.length < 3) {
-        selectedClasses.push(name);
-      } else {
-        alert('Можно выбрать максимум 3 класса! Сначала сними один из выбранных.');
-        return;
-      }
-      renderClasses();
-    }
-
-
     const tg = window.Telegram?.WebApp;
     let tgTag = '';
 
@@ -334,6 +245,53 @@
       if (document.getElementById('classesBox').style.display === 'block') renderClasses();
     }
 
+    function toggleClassesBox() {
+      const box = document.getElementById('classesBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      if (box.style.display === 'block') renderClasses();
+    }
+
+    function renderClasses() {
+      const scored = CLASSES_LIST.map(c => {
+        const pts = Object.entries(c.w).reduce((sum, [k, weight]) => sum + (scores[k] || 0) * weight, 0);
+        return { ...c, pts };
+      }).sort((a, b) => b.pts - a.pts);
+
+      const groups = [
+        { title: '⭐ Идеально подходят', color: '#f59e0b', items: scored.filter(c => c.pts >= 8) },
+        { title: '👍 Хорошо сочетаются', color: '#38bdf8', items: scored.filter(c => c.pts >= 4 && c.pts < 8) },
+        { title: '🎲 Нестандартный выбор', color: '#94a3b8', items: scored.filter(c => c.pts < 4) }
+      ];
+
+      document.getElementById('classesContainer').innerHTML = groups
+        .filter(g => g.items.length > 0)
+        .map(g => `
+          <div style="font-size:11.5px;font-weight:bold;color:${g.color};margin:12px 0 6px;text-transform:uppercase">${g.title}</div>
+          <div class="classes-grid" style="margin-top:0">
+            ${g.items.map(c => {
+              const idx = selectedClasses.indexOf(c.name);
+              const prio = idx !== -1 ? idx + 1 : 0;
+              return `<div class="cls-card ${prio ? 'prio-' + prio : ''}" onclick="toggleClass('${c.name}')">
+                <span>${c.name}</span>
+                ${prio ? `<span class="prio-badge">${prio}</span>` : ''}
+              </div>`;
+            }).join('')}
+          </div>
+        `).join('');
+    }
+
+    function toggleClass(name) {
+      if (selectedClasses.includes(name)) {
+        selectedClasses = selectedClasses.filter(x => x !== name);
+      } else if (selectedClasses.length < 3) {
+        selectedClasses.push(name);
+      } else {
+        alert('Можно выбрать максимум 3 класса! Сначала сними один из выбранных.');
+        return;
+      }
+      renderClasses();
+    }
+
     function renderTags() {
       document.getElementById('tagsContainer').innerHTML = TAG_GROUPS.map(g => `
         <div class="tag-group-title">${g.title}</div>
@@ -364,12 +322,11 @@
       }
 
       const enteredName = document.getElementById('playerNameInput')?.value.trim() || 'Без имени';
-      const customTag = document.getElementById('customTagInput')?.value.trim() || '';
-      const abilityText = document.getElementById('abilityInput')?.value.trim() || 'Не указана';
-      const commentsText = document.getElementById('commentsInput')?.value.trim() || 'Нет';
-      const allTags = [...selectedTags, ...(customTag ? ['+ ' + customTag] : [])].join(', ');
       const raceVal = document.getElementById('raceSelect')?.value || 'Не определился';
       const raceText = raceVal === 'custom' ? (document.getElementById('customRaceInput')?.value.trim() || 'Другая раса') : raceVal;
+      const customTag = document.getElementById('customTagInput')?.value.trim() || '';
+      const commentsText = document.getElementById('commentsInput')?.value.trim() || 'Нет';
+      const allTags = [...selectedTags, ...(customTag ? ['+ ' + customTag] : [])].join(', ');
 
       const payload = {
         date: new Date().toLocaleString('ru-RU'),
@@ -386,7 +343,6 @@
       btn.disabled = true;
       btn.textContent = 'Отправляем...';
 
-
       await fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
@@ -402,6 +358,10 @@
 
     renderTraits();
     renderTags();
+  </script>
+</body>
+</html>
+
   </script>
 </body>
 </html>
