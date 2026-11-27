@@ -79,8 +79,8 @@
 
     <button class="btn-submit" id="submitBtn">Отправить анкету Мастеру</button>
   </div>
-    <script>
-    const GOOGLE_SCRIPT_URL = 'ВСТАВЬ_СЮДА_СВОЮ_ССЫЛКУ_ИЗ_GOOGLE_APPS_SCRIPT';
+  <script>
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxwyDpHe46CBcFs6sRsjWW6X36Uvx0sqZ3dK0jCT4n9XiaslJD3K7mrRKhI6GGjutlU/exec';
 
     const TRAITS = [
       { id: 'str', name: '💪 Сильный', sub: 'грубая мощь, атлетика, таран' },
@@ -101,7 +101,6 @@
     let scores = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
     let selectedTags = new Set();
 
-    // Железобетонный поиск пользователя Telegram
     const tg = window.Telegram?.WebApp;
     let tgTag = '';
 
@@ -137,14 +136,15 @@
 
       document.getElementById('traitsContainer').innerHTML = TRAITS.map(t => {
         const val = scores[t.id];
+        const segs = Array.from({ length: 4 }, (_, i) => i + 1)
+          .map(lvl => `<div class="seg ${val >= lvl ? 'on-' + val : ''}" onclick="setTrait('${t.id}', ${lvl})">${lvl}</div>`)
+          .join('');
         return `<div class="trait-row">
           <div class="trait-top">
             <div><span class="trait-name">${t.name}</span> <span class="trait-sub">(${t.sub})</span></div>
             <span class="trait-lvl" style="color:${val===4?'#fb923c':val===3?'#fbbf24':val===2?'#34d399':val===1?'#38bdf8':'#64748b'}">${LVL_NAMES[val]}</span>
           </div>
-          <div class="segments">
-            ${[1, 2, 3, 4].map(lvl => `<div class="seg ${val >= lvl ? 'on-' + val : ''}" onclick="setTrait('${t.id}', ${lvl})">${lvl}</div>`).join('')}
-          </div>
+          <div class="segments">${segs}</div>
         </div>`;
       }).join('');
     }
@@ -213,4 +213,3 @@
   </script>
 </body>
 </html>
-
