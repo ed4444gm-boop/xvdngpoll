@@ -236,6 +236,7 @@
       }
       scores[id] = target;
       renderTraits();
+      if (document.getElementById('classesBox').style.display === 'block') renderClasses();
     }
 
     function renderTags() {
