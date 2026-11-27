@@ -63,10 +63,10 @@
       <h2>1. Твой персонаж скорее...</h2>
       <p class="hint">Распредели <b>6 очков</b> по шкале от 1 до 4. Нажми на деление, чтобы выбрать уровень.</p>
       <div id="traitsContainer"></div>
-      <button type="button" class="btn-classes" onclick="toggleClassesBox()">🎭 Посмотреть подходящие классы (необязательно)</button>
+      <button type="button" class="btn-classes" onclick="toggleClassesBox()">Желаемые классы</button>
       <div id="classesBox" style="display:none">
         <p class="hint" style="margin-top:10px;margin-bottom:4px">Классы отсортированы под твои качества. Выбери <b>до 3 вариантов</b> в порядке приоритета (1 — самый желанный):</p>
-        <div class="classes-grid" id="classesContainer"></div>
+        <div id="classesContainer"></div>
       </div>
     </div>
 
@@ -137,21 +137,34 @@
     }
 
     function renderClasses() {
-      const sorted = [...CLASSES_LIST].sort((a, b) => {
-        const scoreA = Object.entries(a.w).reduce((sum, [k, weight]) => sum + (scores[k] || 0) * weight, 0);
-        const scoreB = Object.entries(b.w).reduce((sum, [k, weight]) => sum + (scores[k] || 0) * weight, 0);
-        return scoreB - scoreA;
-      });
+      const scored = CLASSES_LIST.map(c => {
+        const pts = Object.entries(c.w).reduce((sum, [k, weight]) => sum + (scores[k] || 0) * weight, 0);
+        return { ...c, pts };
+      }).sort((a, b) => b.pts - a.pts);
 
-      document.getElementById('classesContainer').innerHTML = sorted.map(c => {
-        const idx = selectedClasses.indexOf(c.name);
-        const prio = idx !== -1 ? idx + 1 : 0;
-        return `<div class="cls-card ${prio ? 'prio-' + prio : ''}" onclick="toggleClass('${c.name}')">
-          <span>${c.name}</span>
-          ${prio ? `<span class="prio-badge">${prio}</span>` : ''}
-        </div>`;
-      }).join('');
+      const groups = [
+        { title: '⭐ Идеально подходят', color: '#f59e0b', items: scored.filter(c => c.pts >= 10) },
+        { title: '👍 Хорошо сочетаются', color: '#38bdf8', items: scored.filter(c => c.pts >= 5 && c.pts < 10) },
+        { title: '🎲 Нестандартный выбор', color: '#94a3b8', items: scored.filter(c => c.pts < 5) }
+      ];
+
+      document.getElementById('classesContainer').innerHTML = groups
+        .filter(g => g.items.length > 0)
+        .map(g => `
+          <div style="font-size:11.5px;font-weight:bold;color:${g.color};margin:12px 0 6px;text-transform:uppercase">${g.title}</div>
+          <div class="classes-grid" style="margin-top:0">
+            ${g.items.map(c => {
+              const idx = selectedClasses.indexOf(c.name);
+              const prio = idx !== -1 ? idx + 1 : 0;
+              return `<div class="cls-card ${prio ? 'prio-' + prio : ''}" onclick="toggleClass('${c.name}')">
+                <span>${c.name}</span>
+                ${prio ? `<span class="prio-badge">${prio}</span>` : ''}
+              </div>`;
+            }).join('')}
+          </div>
+        `).join('');
     }
+
 
     function toggleClass(name) {
       if (selectedClasses.includes(name)) {
