@@ -177,7 +177,6 @@
     document.getElementById('submitBtn').onclick = async () => {
       const btn = document.getElementById('submitBtn');
       const enteredName = document.getElementById('playerNameInput')?.value.trim() || 'Без имени';
-      const player = tgTag ? `${enteredName} (${tgTag})` : enteredName;
       const customTag = document.getElementById('customTagInput')?.value.trim() || '';
       const abilityText = document.getElementById('abilityInput')?.value.trim() || 'Не указана';
       const commentsText = document.getElementById('commentsInput')?.value.trim() || 'Нет';
@@ -185,7 +184,8 @@
 
       const payload = {
         date: new Date().toLocaleString('ru-RU'),
-        player,
+        name: enteredName,
+        tgUser: tgTag || 'Открыто в браузере',
         str: scores.str, dex: scores.dex, con: scores.con, int: scores.int, wis: scores.wis, cha: scores.cha,
         interests: allTags || 'Не выбрано',
         ability: abilityText,
@@ -194,6 +194,7 @@
 
       btn.disabled = true;
       btn.textContent = 'Отправляем...';
+
 
       await fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
