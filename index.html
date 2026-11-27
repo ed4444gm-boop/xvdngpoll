@@ -43,7 +43,7 @@
         <div style="font-weight:bold;font-size:15px">🎲 Анкета героя</div>
         <div id="tgUserLabel" style="font-size:11.5px;color:#94a3b8">Ожидание профиля Telegram...</div>
       </div>
-      <div class="points-badge" id="pointsCounter">Осталось: 9 / 9</div>
+      <div class="points-badge" id="pointsCounter">Осталось: 6 / 6</div>
     </div>
 
     <div class="card">
@@ -54,7 +54,7 @@
 
     <div class="card">
       <h2>1. Твой персонаж скорее...</h2>
-      <p class="hint">Распредели <b>9 очков</b> по шкале от 1 до 4. Нажми на деление, чтобы выбрать уровень.</p>
+      <p class="hint">Распредели <b>6 очков</b> по шкале от 1 до 4. Нажми на деление, чтобы выбрать уровень.</p>
       <div id="traitsContainer"></div>
     </div>
 
@@ -129,9 +129,9 @@
 
     function renderTraits() {
       const spent = Object.values(scores).reduce((a, b) => a + b, 0);
-      const left = 9 - spent;
+      const left = 6 - spent;
       const badge = document.getElementById('pointsCounter');
-      badge.textContent = `Осталось: ${left} / 9`;
+      badge.textContent = `Осталось: ${left} / 6`;
       badge.className = left === 0 ? 'points-badge done' : 'points-badge';
 
       document.getElementById('traitsContainer').innerHTML = TRAITS.map(t => {
@@ -152,7 +152,7 @@
     function setTrait(id, lvl) {
       const target = scores[id] === lvl ? 0 : lvl;
       const spentWithoutThis = Object.entries(scores).reduce((sum, [k, v]) => k === id ? sum : sum + v, 0);
-      if (spentWithoutThis + target > 9) {
+      if (spentWithoutThis + target > 6) {
         alert('Не хватает очков! Сначала убавь другое качество.');
         return;
       }
