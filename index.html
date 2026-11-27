@@ -70,19 +70,26 @@
       <p class="hint" id="tgAutoHint">Ник из Telegram прикрепится автоматически при отправке.</p>
       <input type="text" id="playerNameInput" placeholder="Например: Артур или Гимли">
       <div style="font-size:13px;font-weight:bold;color:#cbd5e1;margin-top:14px">Раса персонажа</div>
-      <select id="raceSelect" onchange="document.getElementById('customRaceInput').style.display = this.value === 'custom' ? 'block' : 'none'">
-        <option value="Не определился">Не определился / Посоветуюсь с Мастером</option>
-        <option value="Человек">Человек</option>
-        <option value="Эльф">Эльф</option>
-        <option value="Дварф">Дварф</option>
-        <option value="Полурослик">Полурослик</option>
-        <option value="Драконорождённый">Драконорождённый</option>
-        <option value="Гном">Гном</option>
-        <option value="Полуэльф">Полуэльф</option>
-        <option value="Полуорк">Полуорк</option>
-        <option value="Тифлинг">Тифлинг</option>
-        <option value="custom">✏️ Другая раса (вписать свою)...</option>
-      </select>
+      <input type="hidden" id="raceSelect" value="Не определился">
+      <div class="custom-select" id="raceDropdown">
+        <div class="select-head" id="raceHead" onclick="toggleRaceMenu()">
+          <span id="raceLabel">Не определился / Посоветуюсь с Мастером</span>
+          <span class="select-arrow">▾</span>
+        </div>
+        <div class="select-list" id="raceList">
+          <div class="select-opt active" onclick="pickRace('Не определился', 'Не определился / Посоветуюсь с Мастером', this)">Не определился / Посоветуюсь с Мастером</div>
+          <div class="select-opt" onclick="pickRace('Человек', 'Человек', this)">Человек</div>
+          <div class="select-opt" onclick="pickRace('Эльф', 'Эльф', this)">Эльф</div>
+          <div class="select-opt" onclick="pickRace('Дварф', 'Дварф', this)">Дварф</div>
+          <div class="select-opt" onclick="pickRace('Полурослик', 'Полурослик', this)">Полурослик</div>
+          <div class="select-opt" onclick="pickRace('Драконорождённый', 'Драконорождённый', this)">Драконорождённый</div>
+          <div class="select-opt" onclick="pickRace('Гном', 'Гном', this)">Гном</div>
+          <div class="select-opt" onclick="pickRace('Полуэльф', 'Полуэльф', this)">Полуэльф</div>
+          <div class="select-opt" onclick="pickRace('Полуорк', 'Полуорк', this)">Полуорк</div>
+          <div class="select-opt" onclick="pickRace('Тифлинг', 'Тифлинг', this)">Тифлинг</div>
+          <div class="select-opt" onclick="pickRace('custom', '✏️ Другая раса (вписать свою)...', this)">✏️ Другая раса (вписать свою)...</div>
+        </div>
+      </div>
       <input type="text" id="customRaceInput" placeholder="Впиши название расы (например: Аасимар, Голиаф, Табакси...)" style="display:none">
 
     </div>
