@@ -366,9 +366,21 @@
 
     renderTraits();
     renderTags();
+
+    function closeApp() {
+      if (window.Telegram?.WebApp) {
+        window.Telegram.WebApp.close();
+      }
+      setTimeout(() => {
+        if (confirm('Окно Telegram не закрылось автоматически. Хочешь заполнить ещё одну анкету?')) {
+          window.location.reload();
+        }
+      }, 300);
+    }
   </script>
 </body>
 </html>
+
 
   </script>
 </body>
