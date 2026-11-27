@@ -59,17 +59,18 @@
     <div class="sticky-header">
       <div>
         <div style="font-weight:bold;font-size:15px">🎲 Анкета героя</div>
-        <div id="tgUserLabel" style="font-size:11.5px;color:#94a3b8">Режим теста в браузере</div>
+        <div id="tgUserLabel" style="font-size:11.5px;color:#94a3b8">Ожидание профиля Telegram...</div>
       </div>
       <div class="points-badge" id="pointsCounter">Осталось: 9 / 9</div>
     </div>
 
-    <!-- Поле имени (показывается только если открыто не в Telegram) -->
-    <div class="card" id="manualNameBox">
-      <h2>Твоё имя или ник</h2>
-      <p class="hint">Внутри Telegram подставится автоматически.</p>
-      <input type="text" id="playerNameInput" placeholder="Например: Алексей (@alex)">
+    <!-- Поле имени персонажа + автоподхват ника ТГ -->
+    <div class="card">
+      <h2>Имя персонажа (или твоё имя)</h2>
+      <p class="hint" id="tgAutoHint">Ник из Telegram прикрепится автоматически при отправке.</p>
+      <input type="text" id="playerNameInput" placeholder="Например: Артур или Гимли">
     </div>
+
 
     <!-- 1. Качества персонажа -->
     <div class="card">
@@ -138,15 +139,34 @@
     let selectedTags = new Set();
 
     // Подключаем Telegram WebApp (если открыто внутри ТГ)
+    // Железобетонный поиск пользователя Telegram
     const tg = window.Telegram?.WebApp;
-    let tgUser = '';
-    if (tg && tg.initDataUnsafe?.user) {
-      tg.ready(); tg.expand();
-      const u = tg.initDataUnsafe.user;
-      tgUser = `${u.first_name || ''} ${u.last_name || ''}`.trim() + (u.username ? ` (@${u.username})` : '');
-      document.getElementById('tgUserLabel').textContent = 'Игрок: ' + tgUser;
-      document.getElementById('manualNameBox').style.display = 'none';
+    let tgTag = '';
+
+    function detectTgUser() {
+      let u = tg?.initDataUnsafe?.user;
+      // Резервный способ: достаём user из хэша ссылки #tgWebAppData=...
+      if (!u && window.location.hash.includes('tgWebAppData=')) {
+        try {
+          const hashParams = new URLSearchParams(window.location.hash.slice(1));
+          const webAppData = new URLSearchParams(hashParams.get('tgWebAppData'));
+          if (webAppData.get('user')) u = JSON.parse(webAppData.get('user'));
+        } catch (e) {}
+      }
+
+      if (u) {
+        tgTag = u.username ? `@${u.username}` : `${u.first_name || ''} ${u.last_name || ''}`.trim();
+        document.getElementById('tgUserLabel').innerHTML = `Профиль: <b style="color:#34d399">${tgTag}</b>`;
+        document.getElementById('tgAutoHint').innerHTML = `Твой профиль <b style="color:#34d399">${tgTag}</b> прикрепится автоматически.`;
+      } else {
+        document.getElementById('tgUserLabel').textContent = 'Открыто в браузере';
+      }
     }
+
+    if (tg) { tg.ready(); tg.expand(); }
+    detectTgUser();
+    setTimeout(detectTgUser, 300); // повторная проверка через 0.3 сек на случай задержки клиента
+
 
     function renderTraits() {
       const spent = Object.values(scores).reduce((a, b) => a + b, 0);
@@ -196,7 +216,8 @@
 
     document.getElementById('submitBtn').onclick = async () => {
       const btn = document.getElementById('submitBtn');
-      const player = tgUser || document.getElementById('playerNameInput')?.value.trim() || 'Анонимный игрок';
+      const enteredName = document.getElementById('playerNameInput')?.value.trim() || 'Без имени';
+      const player = tgTag ? `${enteredName} (${tgTag})` : enteredName;
       const customTag = document.getElementById('customTagInput')?.value.trim() || '';
       const abilityText = document.getElementById('abilityInput')?.value.trim() || 'Не указана';
       const commentsText = document.getElementById('commentsInput')?.value.trim() || 'Нет';
